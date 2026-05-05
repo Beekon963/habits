@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAILY OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0E0E10;
+  --surface: #18181C;
+  --surface2: #222228;
+  --border: #2A2A32;
+  --accent: #C8FF4D;
+  --accent2: #7C6AFF;
+  --accent3: #FF6B6B;
+  --text: #F0EFE8;
+  --muted: #666;
+  --muted2: #888;
+  --green: #1D9E75;
+  --r: 12px;
+  --font-d: 'Syne', sans-serif;
+  --font-b: 'Noto Sans JP', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height:100vh;padding-bottom:80px;}
+
+/* HEADER */
+header{padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:var(--font-d);font-size:20px;font-weight:800;letter-spacing:-.02em;}
+.logo span{color:var(--accent);}
+.date-pill{font-size:11px;color:var(--muted2);background:var(--surface);border:1px solid var(--border);padding:5px 12px;border-radius:99px;}
+
+/* TABS */
+.tabs{display:flex;gap:3px;padding:14px 16px 0;overflow-x:auto;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:99px;font-size:12px;font-family:var(--font-b);color:var(--muted2);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.tab.active{background:var(--accent);color:#111;font-weight:700;border-color:var(--accent);}
+
+/* VIEWS */
+.view{display:none;padding:16px 16px 0;}
+.view.active{display:block;}
+
+/* SECTIONS */
+.sec-title{font-family:var(--font-d);font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:18px 0 8px;display:flex;align-items:center;gap:6px;}
+.sec-title:first-child{margin-top:0;}
+
+/* PROGRESS */
+.prog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:4px;}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.prog-label{font-size:12px;color:var(--muted2);}
+.prog-pct{font-family:var(--font-d);font-size:32px;font-weight:800;color:var(--accent);line-height:1;}
+.prog-bar{height:5px;background:var(--border);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+/* TASK ITEMS */
+.task-item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:11px 12px;margin-bottom:5px;cursor:pointer;transition:all .2s;user-select:none;}
+.task-item:hover{border-color:#3a3a46;}
+.task-item.done{border-color:var(--green);background:#0a1f16;}
+.task-item.skipped{opacity:.35;}
+.t-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s;}
+.task-item.done .t-check{background:var(--green);border-color:var(--green);color:#fff;}
+.t-body{flex:1;min-width:0;}
+.t-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.task-item.done .t-name{color:var(--green);}
+.t-meta{font-size:11px;color:var(--muted2);margin-top:1px;}
+.cat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.btn-skip{background:none;border:1px solid var(--border);border-radius:99px;color:var(--muted2);font-size:10px;padding:2px 8px;cursor:pointer;font-family:var(--font-b);transition:all .2s;flex-shrink:0;white-space:nowrap;}
+.btn-skip:hover{border-color:#555;color:var(--text);}
+
+/* CAT COLORS */
+.cat-habit{background:#C8FF4D;}
+.cat-work{background:#7C6AFF;}
+.cat-private{background:#FF6B6B;}
+.cat-growth{background:#4DBBFF;}
+.cat-life{background:#FFB84D;}
+
+/* NOTE */
+.note-wrap{margin-top:14px;}
+.note-label{font-size:11px;color:var(--muted2);margin-bottom:5px;}
+.note-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:var(--font-b);font-size:13px;padding:10px 12px;resize:none;outline:none;transition:border-color .2s;}
+.note-input:focus{border-color:var(--accent2);}
+.note-input::placeholder{color:var(--muted);}
+.btn-prim{width:100%;margin-top:10px;padding:13px;background:var(--accent);color:#111;border:none;border-radius:var(--r);font-family:var(--font-d);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-prim:hover{opacity:.85;}
+.btn-prim:disabled{opacity:.35;cursor:not-allowed;}
+.btn-sec{width:100%;margin-top:8px;padding:11px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:var(--r);font-family:var(--font-d);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-sec:hover{border-color:#555;}
+
+/* PLAN VIEW */
+.plan-intro{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:4px;font-size:12px;color:var(--muted2);line-height:1.7;}
+.plan-intro strong{color:var(--text);}
+.cat-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:8px;}
+.cat-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.cat-label{font-family:var(--font-d);font-size:13px;font-weight:700;}
+.task-inputs{display:flex;flex-direction:column;gap:6px;}
+.task-input-row{display:flex;gap:6px;align-items:center;}
+.t-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-b);font-size:13px;padding:8px 10px;outline:none;transition:border-color .2s;}
+.t-input:focus{border-color:var(--accent2);}
+.t-input::placeholder{color:var(--muted);}
+.t-time{width:62px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-b);font-size:12px;padding:8px 6px;outline:none;text-align:center;}
+.t-time:focus{border-color:var(--accent2);}
+.btn-remove{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px;line-height:1;}
+.btn-add-task{background:none;border:1px dashed var(--border);border-radius:8px;color:var(--muted2);font-size:12px;padding:7px;cursor:pointer;font-family:var(--font-b);width:100%;transition:all .2s;margin-top:4px;}
+.btn-add-task:hover{border-color:#555;color:var(--text);}
+.plan-date-row{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+.plan-date-label{font-size:12px;color:var(--muted2);}
+.plan-date-sel{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-b);font-size:13px;padding:7px 10px;outline:none;}
+
+/* HISTORY */
+.stats-row{display:flex;gap:6px;margin-bottom:14px;}
+.stat-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px;text-align:center;}
+.stat-num{font-family:var(--font-d);font-size:22px;font-weight:800;color:var(--accent);}
+.stat-label{font-size:10px;color:var(--muted2);margin-top:2px;}
+.hist-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;margin-bottom:7px;}
+.hist-date{font-family:var(--font-d);font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;}
+.hist-stats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;}
+.hist-pill{font-size:10px;padding:2px 8px;border-radius:99px;}
+.hp-done{background:#0a1f16;color:var(--green);}
+.hp-skip{background:#1a1a1a;color:var(--muted2);}
+.hp-rate{background:#1a1a20;color:var(--accent2);}
+.hist-tasks{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:5px;}
+.ht{font-size:10px;padding:2px 7px;border-radius:99px;}
+.ht.done{background:#0a1f16;color:var(--green);}
+.ht.skip{background:#1a1a1a;color:#444;text-decoration:line-through;}
+.ht.miss{background:#1a1a1a;color:#444;}
+.hist-note{font-size:11px;color:var(--muted2);line-height:1.6;}
+
+/* CHART */
+.chart-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.chart-lbl{font-size:11px;color:var(--muted2);width:90px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chart-bg{flex:1;background:var(--border);height:7px;border-radius:99px;overflow:hidden;}
+.chart-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.chart-pct{font-size:11px;color:var(--muted2);width:28px;text-align:right;flex-shrink:0;}
+
+/* AI BOX */
+.ai-box{background:var(--surface2);border:1px solid var(--accent2);border-radius:var(--r);padding:14px;margin-top:4px;}
+.ai-hdr{display:flex;align-items:center;gap:7px;margin-bottom:10px;}
+.ai-dot{width:7px;height:7px;background:var(--accent2);border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ai-title{font-family:var(--font-d);font-size:12px;font-weight:700;color:var(--accent2);}
+.ai-text{font-size:13px;line-height:1.9;color:var(--text);white-space:pre-wrap;}
+.ai-text.loading{color:var(--muted2);}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 16px;color:var(--muted2);font-size:13px;}
+.empty-icon{font-size:28px;margin-bottom:8px;}
+
+/* TOMORROW BADGE */
+.tmr-badge{background:var(--surface2);border:1px solid var(--accent);border-radius:var(--r);padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.tmr-badge-icon{font-size:18px;}
+.tmr-badge-text{font-size:12px;color:var(--text);line-height:1.5;}
+.tmr-badge-text strong{color:var(--accent);}
+.tmr-badge.hidden{display:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">DAILY<span>OS</span></div>
+  <div class="date-pill" id="datePill"></div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('today')">▶ 今日実行</div>
+  <div class="tab" onclick="switchTab('plan')">✏ 翌日プラン</div>
+  <div class="tab" onclick="switchTab('history')">📋 履歴</div>
+  <div class="tab" onclick="switchTab('analysis')">🤖 AI分析</div>
+</div>
+
+<!-- TODAY VIEW -->
+<div class="view active" id="view-today">
+  <div class="tmr-badge hidden" id="tmrBadge">
+    <div class="tmr-badge-icon">✅</div>
+    <div class="tmr-badge-text">昨日プランした<strong id="tmrTaskCount">0タスク</strong>が読み込まれています</div>
+  </div>
+
+  <div class="prog-card">
+    <div class="prog-top">
+      <div class="prog-label">今日の達成率</div>
+      <div class="prog-pct" id="progPct">0%</div>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+
+  <div id="today-task-area"></div>
+
+  <div class="note-wrap">
+    <div class="note-label">今日のメモ・気づき</div>
+    <textarea class="note-input" id="dayNote" rows="3" placeholder="できたこと、詰まったこと、明日への一言…"></textarea>
+  </div>
+  <button class="btn-prim" onclick="saveDay()">この日を記録する</button>
+</div>
+
+<!-- PLAN VIEW -->
+<div class="view" id="view-plan">
+  <div class="plan-intro">
+    <strong>前日プランニング</strong>　翌日のタスクを分野ごとに入力して「明日のプランを確定」を押すと、翌日の「今日実行」タブに自動反映されます。
+  </div>
+
+  <div class="plan-date-row">
+    <div class="plan-date-label">プランする日：</div>
+    <select class="plan-date-sel" id="planDateSel"></select>
+  </div>
+
+  <div id="plan-cats"></div>
+  <button class="btn-prim" onclick="savePlan()">明日のプランを確定する ✓</button>
+  <button class="btn-sec" id="clearPlanBtn" onclick="clearPlan()">プランをリセット</button>
+</div>
+
+<!-- HISTORY VIEW -->
+<div class="view" id="view-history">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="sStreak">0</div><div class="stat-label">🔥 連続</div></div>
+    <div class="stat-card"><div class="stat-num" id="sTotalDays">0</div><div class="stat-label">📅 総日数</div></div>
+    <div class="stat-card"><div class="stat-num" id="sAvg">0%</div><div class="stat-label">⚡ 平均率</div></div>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<!-- ANALYSIS VIEW -->
+<div class="view" id="view-analysis">
+  <div class="sec-title">タスク別 達成率</div>
+  <div id="task-chart"></div>
+  <div class="sec-title" style="margin-top:20px;">AI フィードバック</div>
+  <div class="ai-box">
+    <div class="ai-hdr"><div class="ai-dot"></div><div class="ai-title">Claude による分析・改善提案</div></div>
+    <div class="ai-text loading" id="aiText">記録が溜まったら「分析を実行」してください。習慣パターンと改善アドバイスをClaude が生成します。</div>
+  </div>
+  <button class="btn-prim" style="margin-top:10px;" id="analyzeBtn" onclick="runAnalysis()">📊 分析を実行する</button>
+</div>
+
+<script>
+// ===== CONSTANTS =====
+const CATS = [
+  { id:'habit',   label:'習慣',       emoji:'🌅', color:'#C8FF4D', textColor:'#111' },
+  { id:'work',    label:'仕事',       emoji:'💼', color:'#7C6AFF', textColor:'#fff' },
+  { id:'private', label:'プライベート', emoji:'🏃', color:'#FF6B6B', textColor:'#fff' },
+  { id:'growth',  label:'成長・学習', emoji:'📈', color:'#4DBBFF', textColor:'#111' },
+  { id:'life',    label:'生活',       emoji:'🧹', color:'#FFB84D', textColor:'#111' },
+];
+
+// ===== UTILS =====
+function dateStr(d){ return d.toLocaleDateString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,'-'); }
+function todayStr(){ return dateStr(new Date()); }
+function tomorrowStr(){ const d=new Date(); d.setDate(d.getDate()+1); return dateStr(d); }
+function gs(k,fb){ try{ return JSON.parse(localStorage.getItem(k))??fb; }catch{ return fb; } }
+function ss(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+
+const TODAY = todayStr();
+let todayState = gs('exec_'+TODAY, { done:{}, skipped:{}, note:'' });
+let history = gs('daily_history', []);
+
+// ===== HEADER =====
+document.getElementById('datePill').textContent = new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});
+
+// ===== TODAY VIEW =====
+function getTodayTasks(){
+  // prefer plan for today, fallback to plan for tomorrow (if viewing tomorrow's plan today)
+  let plan = gs('plan_'+TODAY, null);
+  if(!plan || !plan.tasks || !plan.tasks.length) return null;
+  return plan.tasks;
+}
+
+function renderToday(){
+  const tasks = getTodayTasks();
+  const area = document.getElementById('today-task-area');
+  const badge = document.getElementById('tmrBadge');
+
+  if(!tasks || !tasks.length){
+    area.innerHTML = `<div class="empty"><div class="empty-icon">✏️</div>「翌日プラン」タブで今日のタスクを設定してください</div>`;
+    badge.classList.add('hidden');
+    return;
+  }
+
+  badge.classList.remove('hidden');
+  document.getElementById('tmrTaskCount').textContent = tasks.length + 'タスク';
+  area.innerHTML = '';
+
+  const bycat = {};
+  CATS.forEach(c=>{ bycat[c.id]=[]; });
+  tasks.forEach(t=>{ if(bycat[t.cat]) bycat[t.cat].push(t); else bycat['life'].push(t); });
+
+  CATS.forEach(cat=>{
+    const list = bycat[cat.id];
+    if(!list.length) return;
+    const sec = document.createElement('div');
+    sec.className = 'sec-title';
+    sec.innerHTML = `<span style="background:${cat.color};color:${cat.textColor};padding:2px 8px;border-radius:99px;font-size:10px;">${cat.emoji} ${cat.label}</span>`;
+    area.appendChild(sec);
+    list.forEach(t=>{
+      const isDone = !!todayState.done[t.id];
+      const isSkip = !!todayState.skipped[t.id];
+      const el = document.createElement('div');
+      el.className='task-item'+(isDone?' done':'')+(isSkip?' skipped':'');
+      el.id='ti-'+t.id;
+      el.innerHTML=`
+        <div class="t-check">${isDone?'✓':''}</div>
+        <div class="t-body">
+          <div class="t-name">${t.name}</div>
+          <div class="t-meta">${t.time||''} ${t.dur?'· '+t.dur:''}</div>
+        </div>
+        <button class="btn-skip" onclick="toggleSkip(event,'${t.id}')">${isSkip?'戻す':'スキップ'}</button>`;
+      if(!isSkip) el.addEventListener('click',e=>{ if(!e.target.classList.contains('btn-skip')) toggleDone(t.id); });
+      area.appendChild(el);
+    });
+  });
+
+  updateProgress(tasks);
+  document.getElementById('dayNote').value = todayState.note||'';
+}
+
+function toggleDone(id){
+  if(todayState.skipped[id]) return;
+  if(todayState.done[id]) delete todayState.done[id]; else todayState.done[id]=Date.now();
+  saveTodayState(); renderToday();
+}
+function toggleSkip(e,id){
+  e.stopPropagation();
+  if(todayState.skipped[id]) delete todayState.skipped[id];
+  else{ todayState.skipped[id]=true; delete todayState.done[id]; }
+  saveTodayState(); renderToday();
+}
+function saveTodayState(){
+  todayState.note = document.getElementById('dayNote').value;
+  ss('exec_'+TODAY, todayState);
+}
+document.getElementById('dayNote').addEventListener('input', saveTodayState);
+
+function updateProgress(tasks){
+  if(!tasks){ document.getElementById('progPct').textContent='0%'; document.getElementById('progFill').style.width='0%'; return; }
+  const avail = tasks.filter(t=>!todayState.skipped[t.id]);
+  const done = avail.filter(t=>todayState.done[t.id]);
+  const pct = avail.length? Math.round(done.length/avail.length*100):0;
+  document.getElementById('progPct').textContent=pct+'%';
+  document.getElementById('progFill').style.width=pct+'%';
+}
+
+function saveDay(){
+  saveTodayState();
+  const tasks = getTodayTasks()||[];
+  const avail = tasks.filter(t=>!todayState.skipped[t.id]);
+  const doneIds = avail.filter(t=>todayState.done[t.id]).map(t=>t.id);
+  const skipIds = tasks.filter(t=>todayState.skipped[t.id]).map(t=>t.id);
+  const pct = avail.length? Math.round(doneIds.length/avail.length*100):0;
+  const record = { date:TODAY, tasks, done:doneIds, skipped:skipIds, note:todayState.note, rate:pct };
+  const idx = history.findIndex(h=>h.date===TODAY);
+  if(idx>=0) history[idx]=record; else history.unshift(record);
+  ss('daily_history', history);
+  const btn = event.target;
+  btn.textContent='✓ 記録しました！'; btn.style.background='var(--green)'; btn.style.color='white';
+  setTimeout(()=>{ btn.textContent='この日を記録する'; btn.style.background=''; btn.style.color=''; },2000);
+  renderHistory(); renderChart();
+}
+
+// ===== PLAN VIEW =====
+let planState = {}; // catId -> [{id,name,time,dur}]
+
+function initPlanView(){
+  // date selector: today + next 3 days
+  const sel = document.getElementById('planDateSel');
+  sel.innerHTML='';
+  for(let i=0;i<4;i++){
+    const d=new Date(); d.setDate(d.getDate()+i);
+    const ds=dateStr(d);
+    const label=i===0?`今日 (${ds})`:i===1?`明日 (${ds})`:`${ds}`;
+    const opt=document.createElement('option');
+    opt.value=ds; opt.textContent=label;
+    if(i===1) opt.selected=true;
+    sel.appendChild(opt);
+  }
+  sel.addEventListener('change', loadPlanForDate);
+  loadPlanForDate();
+}
+
+function loadPlanForDate(){
+  const date = document.getElementById('planDateSel').value;
+  const saved = gs('plan_'+date, { tasks:[] });
+  planState = {};
+  CATS.forEach(c=>{ planState[c.id]=[]; });
+  (saved.tasks||[]).forEach(t=>{
+    if(planState[t.cat]) planState[t.cat].push({...t});
+    else planState['life'].push({...t});
+  });
+  renderPlanCats();
+}
+
+function renderPlanCats(){
+  const area = document.getElementById('plan-cats');
+  area.innerHTML='';
+  CATS.forEach(cat=>{
+    const sec = document.createElement('div');
+    sec.className='cat-section';
+    const tasks = planState[cat.id]||[];
+    const rows = tasks.map((t,i)=>taskInputRow(cat.id,i,t)).join('');
+    sec.innerHTML=`
+      <div class="cat-header">
+        <div class="cat-dot" style="background:${cat.color}"></div>
+        <div class="cat-label" style="color:${cat.color}">${cat.emoji} ${cat.label}</div>
+      </div>
+      <div class="task-inputs" id="inputs-${cat.id}">${rows}</div>
+      <button class="btn-add-task" onclick="addTaskRow('${cat.id}')">＋ タスクを追加</button>`;
+    area.appendChild(sec);
+  });
+}
+
+function taskInputRow(catId, idx, t={}){
+  const id = t.id||catId+'_'+Date.now()+'_'+idx;
+  return `<div class="task-input-row" id="row-${id}">
+    <input class="t-input" placeholder="タスク名" value="${t.name||''}" oninput="updateTaskField('${catId}','${id}','name',this.value)" data-tid="${id}">
+    <input class="t-time" placeholder="時刻" value="${t.time||''}" oninput="updateTaskField('${catId}','${id}','time',this.value)">
+    <button class="btn-remove" onclick="removeTaskRow('${catId}','${id}')">×</button>
+  </div>`;
+}
+
+function addTaskRow(catId){
+  if(!planState[catId]) planState[catId]=[];
+  const newTask = { id:catId+'_'+Date.now(), cat:catId, name:'', time:'', dur:'' };
+  planState[catId].push(newTask);
+  const container = document.getElementById('inputs-'+catId);
+  const div = document.createElement('div');
+  div.innerHTML = taskInputRow(catId, planState[catId].length-1, newTask);
+  container.appendChild(div.firstElementChild);
+}
+
+function updateTaskField(catId, taskId, field, val){
+  const list = planState[catId]||[];
+  const t = list.find(t=>t.id===taskId);
+  if(t) t[field]=val; else planState[catId].push({ id:taskId, cat:catId, name:'', time:'', dur:'', [field]:val });
+}
+
+function removeTaskRow(catId, taskId){
+  planState[catId] = (planState[catId]||[]).filter(t=>t.id!==taskId);
+  const row = document.getElementById('row-'+taskId);
+  if(row) row.remove();
+}
+
+function savePlan(){
+  const date = document.getElementById('planDateSel').value;
+  const allTasks = [];
+  CATS.forEach(cat=>{
+    (planState[cat.id]||[]).filter(t=>t.name.trim()).forEach(t=>allTasks.push({...t, cat:cat.id}));
+  });
+  ss('plan_'+date, { date, tasks:allTasks });
+  const btn = event.target;
+  btn.textContent='✓ プラン確定！'; btn.style.background='var(--green)'; btn.style.color='white';
+  setTimeout(()=>{ btn.textContent='明日のプランを確定する ✓'; btn.style.background=''; btn.style.color=''; },2000);
+  if(date===TODAY){ todayState={done:{},skipped:{},note:''}; ss('exec_'+TODAY,todayState); renderToday(); }
+}
+
+function clearPlan(){
+  const date = document.getElementById('planDateSel').value;
+  localStorage.removeItem('plan_'+date);
+  loadPlanForDate();
+}
+
+// ===== HISTORY =====
+function renderHistory(){
+  const el = document.getElementById('hist-list');
+  if(!history.length){ el.innerHTML='<div class="empty"><div class="empty-icon">📭</div>まだ記録がありません</div>'; return; }
+  el.innerHTML='';
+  history.slice(0,30).forEach(h=>{
+    const tasks = h.tasks||[];
+    const pills = tasks.map(t=>{
+      if(h.skipped?.includes(t.id)) return `<span class="ht skip">${t.name}</span>`;
+      if(h.done?.includes(t.id)) return `<span class="ht done">${t.name}</span>`;
+      return `<span class="ht miss">${t.name}</span>`;
+    }).join('');
+    const card=document.createElement('div'); card.className='hist-card';
+    card.innerHTML=`
+      <div class="hist-date">${h.date}</div>
+      <div class="hist-stats">
+        <span class="hist-pill hp-done">✓ ${h.done?.length||0}完了</span>
+        <span class="hist-pill hp-skip">スキップ ${h.skipped?.length||0}</span>
+        <span class="hist-pill hp-rate">${h.rate}%</span>
+      </div>
+      <div class="hist-tasks">${pills}</div>
+      ${h.note?`<div class="hist-note">💬 ${h.note}</div>`:''}`;
+    el.appendChild(card);
+  });
+  // stats
+  const rates=history.map(h=>h.rate);
+  const avg=rates.length?Math.round(rates.reduce((a,b)=>a+b,0)/rates.length):0;
+  document.getElementById('sTotalDays').textContent=history.length;
+  document.getElementById('sAvg').textContent=avg+'%';
+  // streak
+  let streak=0;
+  const now=new Date(); now.setHours(0,0,0,0);
+  for(let i=0;i<history.length;i++){
+    const d=new Date(history[i].date); d.setHours(0,0,0,0);
+    if(Math.round((now-d)/86400000)===i) streak++; else break;
+  }
+  document.getElementById('sStreak').textContent=streak;
+}
+
+// ===== CHART =====
+function renderChart(){
+  const el=document.getElementById('task-chart');
+  if(!history.length){ el.innerHTML='<div class="empty"><div class="empty-icon">📊</div>記録後に表示されます</div>'; return; }
+  // aggregate task stats across history
+  const taskMap={};
+  history.forEach(h=>{
+    (h.tasks||[]).forEach(t=>{
+      if(!taskMap[t.id]) taskMap[t.id]={ name:t.name, cat:t.cat, done:0, total:0 };
+      if(!h.skipped?.includes(t.id)){
+        taskMap[t.id].total++;
+        if(h.done?.includes(t.id)) taskMap[t.id].done++;
+      }
+    });
+  });
+  el.innerHTML='';
+  Object.values(taskMap).filter(t=>t.total>0).sort((a,b)=>(b.done/b.total)-(a.done/a.total)).forEach(t=>{
+    const pct=Math.round(t.done/t.total*100);
+    const cat=CATS.find(c=>c.id===t.cat)||CATS[4];
+    const row=document.createElement('div'); row.className='chart-row';
+    row.innerHTML=`<div class="chart-lbl" title="${t.name}">${t.name}</div>
+      <div class="chart-bg"><div class="chart-fill" style="width:${pct}%;background:${cat.color}"></div></div>
+      <div class="chart-pct">${pct}%</div>`;
+    el.appendChild(row);
+  });
+}
+
+// ===== AI ANALYSIS =====
+async function runAnalysis(){
+  if(!history.length){ document.getElementById('aiText').textContent='記録が1日以上ないと分析できません。まず今日を記録してください！'; return; }
+  const btn=document.getElementById('analyzeBtn');
+  btn.disabled=true; btn.textContent='分析中...';
+  const aiEl=document.getElementById('aiText');
+  aiEl.className='ai-text loading'; aiEl.textContent='Claudeが記録を分析しています...';
+
+  const taskMap={};
+  history.forEach(h=>{
+    (h.tasks||[]).forEach(t=>{
+      if(!taskMap[t.id]) taskMap[t.id]={name:t.name,cat:t.cat,done:0,total:0};
+      if(!h.skipped?.includes(t.id)){ taskMap[t.id].total++; if(h.done?.includes(t.id)) taskMap[t.id].done++; }
+    });
+  });
+  const stats=Object.values(taskMap).filter(t=>t.total>0).map(t=>{
+    const cat=CATS.find(c=>c.id===t.cat);
+    return `・${t.name}（${cat?.label||'その他'}）: ${Math.round(t.done/t.total*100)}% (${t.done}/${t.total}日)`;
+  }).join('\n');
+  const notes=history.slice(0,7).filter(h=>h.note).map(h=>`${h.date}: "${h.note}"`).join('\n');
+  const avg=Math.round(history.map(h=>h.rate).reduce((a,b)=>a+b,0)/history.length);
+
+  const prompt=`あなたは生産性コーチです。以下はユーザーの日次タスク実行記録です。日本語で具体的な改善アドバイスをください。
+
+【概要】
+総記録: ${history.length}日 / 平均達成率: ${avg}%
+
+【タスク別達成率（分野付き）】
+${stats}
+
+【最近のメモ】
+${notes||'なし'}
+
+以下の観点で：
+1. 最もできているタスク（続けられている理由）
+2. 一番達成率が低いタスク（具体的な改善策を1つ）
+3. 分野（仕事/習慣/学習など）のバランスへのコメント
+4. 来週への具体的アクション1つ
+
+250〜350文字、箇条書きなし、自然な文章で。`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{role:'user',content:prompt}] })
+    });
+    const data=await res.json();
+    const text=data.content?.find(b=>b.type==='text')?.text||'エラーが発生しました';
+    aiEl.className='ai-text'; aiEl.textContent=text;
+  }catch(e){ aiEl.textContent='エラーが発生しました。再度お試しください。'; }
+  btn.disabled=false; btn.textContent='📊 再分析する';
+}
+
+// ===== TABS =====
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['today','plan','history','analysis'][i]===tab));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  if(tab==='history') renderHistory();
+  if(tab==='analysis'){ renderChart(); }
+  if(tab==='plan') initPlanView();
+}
+
+// ===== BOOT =====
+renderToday();
+renderHistory();
+renderChart();
+</script>
+</body>
+</html>
